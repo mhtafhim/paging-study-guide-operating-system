@@ -121,36 +121,60 @@
   .callout.green{border-left-color:var(--green);}
 
   /* ---------- Simulator (Sheet 01 signature widget) ---------- */
-  .sim{margin-top:24px; border:1px solid var(--hair); border-radius:10px; background:var(--bg-2); padding:18px;}
-  .sim-controls{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:18px;}
+  .sim{margin-top:24px; border:1px solid var(--hair); border-radius:12px; background:var(--bg-2); padding:26px; box-shadow:0 10px 34px rgba(0,0,0,0.2);}
+  .sim-controls{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
   .sim-controls span{font-size:12.5px; color:var(--ink-faint); font-family:'JetBrains Mono';}
-  .addr-btn{background:var(--panel); border:1px solid var(--hair); color:var(--ink); padding:8px 14px; border-radius:7px; font-family:'JetBrains Mono'; font-size:14px; transition:.15s;}
+  .addr-btn{background:var(--panel); border:1px solid var(--hair); color:var(--ink); padding:9px 14px; border-radius:7px; font-family:'JetBrains Mono'; font-size:14px; transition:.15s;}
   .addr-btn:hover{border-color:var(--cyan);}
   .addr-btn.active{background:var(--cyan); color:#08202a; border-color:var(--cyan); font-weight:700;}
 
-  .sim-stage{display:grid; grid-template-columns:1fr 140px 1fr; gap:10px; align-items:start;}
-  @media (max-width:640px){ .sim-stage{grid-template-columns:1fr; } .sim-mmu{order:2; margin:8px 0;} .sim-ram{order:3;} .sim-proc{order:1;} }
+  .sim-breakdown{font-family:'JetBrains Mono'; font-size:14px; color:var(--ink-dim); margin-bottom:18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .sim-breakdown b{color:var(--ink);}
+  .bin-page{color:var(--cyan); font-weight:700; letter-spacing:.08em;}
+  .bin-off{color:var(--amber); font-weight:700; letter-spacing:.08em;}
 
-  .sim-block-label{font-size:11px; font-family:'JetBrains Mono'; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; text-align:center;}
-  .mem-grid{display:flex; flex-direction:column; gap:3px;}
+  .sim-legend{display:flex; gap:20px; flex-wrap:wrap; margin-bottom:20px; font-size:12px; color:var(--ink-faint); font-family:'JetBrains Mono';}
+  .sim-legend span{display:flex; align-items:center; gap:7px;}
+  .sim-legend .sw{width:12px; height:12px; border-radius:3px; display:inline-block; flex-shrink:0;}
+  .sw.src{background:var(--cyan);}
+  .sw.dst{background:var(--amber);}
+  .sw.pt{background:var(--green);}
+
+  .sim-stage{display:grid; grid-template-columns:1fr 180px 200px 1fr; gap:16px; align-items:start;}
+  @media (max-width:900px){ .sim-stage{grid-template-columns:1fr 1fr;} .sim-proc{order:1;} .sim-ptable-col{order:2;} .sim-mmu{order:3; margin:8px 0;} .sim-ram{order:4;} }
+  @media (max-width:640px){ .sim-stage{grid-template-columns:1fr;} .sim-proc{order:1;} .sim-ptable-col{order:2;} .sim-mmu{order:3; margin:8px 0;} .sim-ram{order:4;} }
+
+  .sim-block-label{font-size:11.5px; font-family:'JetBrains Mono'; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px; text-align:center; line-height:1.5;}
+  .mem-grid{display:flex; flex-direction:column; gap:4px;}
   .mem-row{display:flex; align-items:center; gap:6px;}
-  .mem-row .row-label{width:44px; font-size:10.5px; font-family:'JetBrains Mono'; color:var(--ink-faint); text-align:right; flex-shrink:0;}
-  .mem-cell{flex:1; background:var(--panel); border:1px solid var(--hair); border-radius:5px; padding:6px 4px; text-align:center; font-family:'JetBrains Mono'; font-size:12.5px; color:var(--ink-dim); transition:.2s;}
+  .mem-row .row-label{width:54px; font-size:11px; font-family:'JetBrains Mono'; color:var(--ink-faint); text-align:right; flex-shrink:0;}
+  .mem-cell{flex:1; background:var(--panel); border:1px solid var(--hair); border-radius:6px; padding:10px 4px; text-align:center; font-family:'JetBrains Mono'; font-size:14px; color:var(--ink-dim); transition:.2s;}
   .mem-cell.selectable{cursor:pointer;}
   .mem-cell.selectable:hover{border-color:var(--cyan);}
-  .mem-cell.lit-src{background:var(--cyan); color:#08202a; border-color:var(--cyan); font-weight:700;}
-  .mem-cell.lit-dst{background:var(--amber); color:#2a1a06; border-color:var(--amber); font-weight:700; box-shadow:0 0 0 3px rgba(242,166,90,0.25);}
+  .mem-cell.lit-src{background:var(--cyan); color:#08202a; border-color:var(--cyan); font-weight:700; transform:scale(1.06);}
+  .mem-cell.lit-dst{background:var(--amber); color:#2a1a06; border-color:var(--amber); font-weight:700; box-shadow:0 0 0 3px rgba(242,166,90,0.25); transform:scale(1.06);}
 
-  .sim-mmu{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding-top:22px;}
-  .mmu-box{width:100%; border:1.5px dashed var(--hair); border-radius:8px; padding:12px 8px; text-align:center; min-height:88px; display:flex; flex-direction:column; justify-content:center; gap:4px; transition:.2s;}
+  .sim-ptable-col{display:flex; flex-direction:column; align-items:center;}
+  .sim-ptable{border-collapse:collapse; font-family:'JetBrains Mono'; font-size:13px; width:100%;}
+  .sim-ptable th,.sim-ptable td{border:1px solid var(--hair); padding:9px 8px; text-align:center; color:var(--ink-dim); transition:.2s;}
+  .sim-ptable th{color:var(--ink-faint); font-size:10.5px; text-transform:uppercase; letter-spacing:.06em; font-weight:500;}
+  .sim-ptable tr.pt-row-active td{background:rgba(139,195,74,0.16); color:var(--ink); font-weight:700; border-color:var(--green);}
+
+  .sim-mmu{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding-top:0;}
+  .mmu-box{width:100%; border:1.5px dashed var(--hair); border-radius:10px; padding:16px 12px; text-align:center; min-height:128px; display:flex; flex-direction:column; justify-content:center; gap:6px; transition:.2s;}
   .mmu-box.active{border-color:var(--cyan); background:rgba(95,212,212,0.06);}
-  .mmu-title{font-size:10px; font-family:'JetBrains Mono'; color:var(--ink-faint); letter-spacing:.1em;}
-  .mmu-line{font-family:'JetBrains Mono'; font-size:13px; color:var(--ink-dim); min-height:16px;}
+  .mmu-title{font-size:10.5px; font-family:'JetBrains Mono'; color:var(--ink-faint); letter-spacing:.1em;}
+  .mmu-line{font-family:'JetBrains Mono'; font-size:14px; color:var(--ink-dim); min-height:18px;}
   .mmu-line b{color:var(--cyan);}
-  .sim-arrow{color:var(--ink-faint); font-size:18px; text-align:center;}
+  .sim-arrow{color:var(--ink-faint); font-size:20px; text-align:center;}
 
-  .sim-result{margin-top:16px; text-align:center; font-family:'JetBrains Mono'; font-size:13px; color:var(--ink-faint); min-height:20px;}
-  .sim-result b{color:var(--amber); font-size:15px;}
+  .sim-result{margin-top:20px; text-align:center; font-family:'JetBrains Mono'; font-size:14px; color:var(--ink-faint); min-height:22px;}
+  .sim-result b{color:var(--amber); font-size:17px;}
+
+  .sim-trace{margin-top:20px; display:flex; flex-direction:column; gap:7px;}
+  .sim-trace .tline{font-family:'JetBrains Mono'; font-size:12.5px; color:var(--ink-faint); padding:9px 14px; border-left:2px solid var(--hair); transition:.2s; border-radius:0 6px 6px 0;}
+  .sim-trace .tline.active{color:var(--ink); border-left-color:var(--cyan); background:rgba(95,212,212,0.06);}
+  .sim-trace .tline b{color:var(--amber);}
 
   /* ---------- Bit field diagram ---------- */
   .bitfield{display:flex; gap:3px; margin:20px 0 4px; max-width:420px;}
@@ -301,38 +325,55 @@
         <div class="callout"><b>Why bother?</b> It lets a process's memory live in scattered, non‑contiguous frames — so the OS never needs one giant free chunk of RAM to run a program.</div>
 
         <div class="sim">
-          <div class="sim-block-label" style="text-align:left; margin-bottom:12px;">Try it — click a logical address below and watch it get translated</div>
-          <div class="sim-controls">
+          <div class="sim-block-label" style="text-align:left; margin-bottom:14px;">Try it — click any logical address and watch the <b>full</b> translation, step by step</div>
+          <div class="sim-controls" id="addrButtons">
             <span>Logical address:</span>
-            <button class="addr-btn" data-addr="0">0</button>
-            <button class="addr-btn" data-addr="1">1</button>
-            <button class="addr-btn active" data-addr="2">2</button>
-            <button class="addr-btn" data-addr="3">3</button>
+          </div>
+
+          <div class="sim-breakdown" id="simBreakdown">binary <span class="bin-page">—</span><span class="bin-off">—</span> &nbsp;→&nbsp; page = <b>—</b>, offset = <b>—</b></div>
+
+          <div class="sim-legend">
+            <span><span class="sw src"></span>selected logical byte</span>
+            <span><span class="sw pt"></span>page table entry used</span>
+            <span><span class="sw dst"></span>resulting physical byte</span>
           </div>
 
           <div class="sim-stage">
             <div class="sim-proc">
-              <div class="sim-block-label">Process P (logical)</div>
+              <div class="sim-block-label">Process P — logical<br><span style="text-transform:none; letter-spacing:0; font-weight:400;">4 pages × 2 bytes</span></div>
               <div class="mem-grid" id="procGrid"></div>
             </div>
+            <div class="sim-ptable-col">
+              <div class="sim-block-label">Page table</div>
+              <table class="sim-ptable" id="simPtable"><tr><th>Page</th><th>Frame</th></tr></table>
+            </div>
             <div class="sim-mmu">
-              <div class="sim-arrow">MMU →</div>
+              <div class="sim-block-label">MMU</div>
               <div class="mmu-box" id="mmuBox">
                 <div class="mmu-title">TRANSLATING</div>
                 <div class="mmu-line" id="mmuPage">page = —</div>
                 <div class="mmu-line" id="mmuFrame">frame = —</div>
+                <div class="mmu-line" id="mmuFormula" style="font-size:11.5px; color:var(--ink-faint);"></div>
               </div>
             </div>
             <div class="sim-ram">
-              <div class="sim-block-label">RAM (physical)</div>
+              <div class="sim-block-label">RAM — physical<br><span style="text-transform:none; letter-spacing:0; font-weight:400;">8 frames × 2 bytes</span></div>
               <div class="mem-grid" id="ramGrid"></div>
             </div>
           </div>
 
           <div class="sim-result">Physical address → <b id="simResult">—</b></div>
+
+          <div class="sim-trace" id="simTrace">
+            <div class="tline" data-step="1">1 — CPU generates a logical address.</div>
+            <div class="tline" data-step="2">2 — MMU splits it into page number + offset.</div>
+            <div class="tline" data-step="3">3 — Page number is looked up in the page table → frame number.</div>
+            <div class="tline" data-step="4">4 — Frame number + offset combine into the real physical address.</div>
+          </div>
         </div>
 
         <div class="callout" style="margin-top:18px;">This is exactly the numbers from your notes: <b>Page 0 → Frame 2</b>, <b>Page 1 → Frame 4</b>. Logical address <b class="mono">3</b> lands on physical address <b class="mono">9</b> — the one you circled in red.</div>
+        <div class="callout" style="margin-top:12px;">Pages 2 and 3 aren't in your notes — added here so you have more than two addresses to practice translating. Same rule applies to all of them.</div>
       </section>
 
       <!-- SHEET 03 -->
@@ -709,21 +750,38 @@
   });
 
   /* ---------------- Sheet 01: Memory simulator ---------------- */
-  const pageTable = {0:2, 1:4};
+  const NUM_PAGES = 4, PAGE_SIZE = 2, NUM_FRAMES = 8, FRAME_SIZE = 2;
+  const PAGE_BITS = Math.log2(NUM_PAGES), OFF_BITS = Math.log2(PAGE_SIZE), TOTAL_BITS = PAGE_BITS + OFF_BITS;
+  const pageTable = {0:2, 1:4, 2:6, 3:1};
   const procGrid = document.getElementById('procGrid');
   const ramGrid = document.getElementById('ramGrid');
   const mmuPage = document.getElementById('mmuPage');
   const mmuFrame = document.getElementById('mmuFrame');
+  const mmuFormula = document.getElementById('mmuFormula');
   const mmuBox = document.getElementById('mmuBox');
   const simResult = document.getElementById('simResult');
+  const simBreakdown = document.getElementById('simBreakdown');
+  const simPtable = document.getElementById('simPtable');
+  const addrButtons = document.getElementById('addrButtons');
+  const traceLines = Array.from(document.querySelectorAll('#simTrace .tline'));
 
-  // build process grid: 2 pages x 2 bytes each (addresses 0..3)
-  for(let p=0;p<2;p++){
+  // address select buttons: one per logical address (0..NUM_PAGES*PAGE_SIZE-1)
+  for(let a=0; a<NUM_PAGES*PAGE_SIZE; a++){
+    const btn = document.createElement('button');
+    btn.className = 'addr-btn';
+    btn.dataset.addr = a;
+    btn.textContent = a;
+    btn.addEventListener('click', ()=> selectAddr(a));
+    addrButtons.appendChild(btn);
+  }
+
+  // build process grid: NUM_PAGES pages x PAGE_SIZE bytes each
+  for(let p=0;p<NUM_PAGES;p++){
     const row = document.createElement('div');
     row.className = 'mem-row';
     row.innerHTML = `<span class="row-label">Page ${p}</span>`;
-    for(let o=0;o<2;o++){
-      const addr = p*2+o;
+    for(let o=0;o<PAGE_SIZE;o++){
+      const addr = p*PAGE_SIZE+o;
       const cell = document.createElement('div');
       cell.className = 'mem-cell selectable';
       cell.dataset.addr = addr;
@@ -733,13 +791,13 @@
     }
     procGrid.appendChild(row);
   }
-  // build RAM grid: 8 frames x 2 bytes each (addresses 0..15)
-  for(let f=0;f<8;f++){
+  // build RAM grid: NUM_FRAMES frames x FRAME_SIZE bytes each
+  for(let f=0;f<NUM_FRAMES;f++){
     const row = document.createElement('div');
     row.className = 'mem-row';
     row.innerHTML = `<span class="row-label">Frame ${f}</span>`;
-    for(let o=0;o<2;o++){
-      const addr = f*2+o;
+    for(let o=0;o<FRAME_SIZE;o++){
+      const addr = f*FRAME_SIZE+o;
       const cell = document.createElement('div');
       cell.className = 'mem-cell';
       cell.dataset.addr = addr;
@@ -748,6 +806,17 @@
     }
     ramGrid.appendChild(row);
   }
+  // build page table visual: one row per page
+  for(let p=0;p<NUM_PAGES;p++){
+    const tr = document.createElement('tr');
+    tr.id = `ptRow-${p}`;
+    tr.innerHTML = `<td>${p}</td><td>${pageTable[p]}</td>`;
+    simPtable.appendChild(tr);
+  }
+
+  function activateTrace(n){
+    traceLines.forEach(t=> t.classList.toggle('active', Number(t.dataset.step) <= n));
+  }
 
   function selectAddr(addr){
     document.querySelectorAll('.addr-btn[data-addr]').forEach(b=>{
@@ -755,35 +824,54 @@
     });
     document.querySelectorAll('#procGrid .mem-cell').forEach(c=>c.classList.remove('lit-src'));
     document.querySelectorAll('#ramGrid .mem-cell').forEach(c=>c.classList.remove('lit-dst'));
+    document.querySelectorAll('#simPtable tr').forEach(r=>r.classList.remove('pt-row-active'));
     mmuBox.classList.remove('active');
     mmuPage.innerHTML = 'page = —';
     mmuFrame.innerHTML = 'frame = —';
+    mmuFormula.textContent = '';
     simResult.innerHTML = '—';
+    activateTrace(0);
+
+    const page = Math.floor(addr/PAGE_SIZE);
+    const offset = addr % PAGE_SIZE;
+    const frame = pageTable[page];
+    const physAddr = frame*FRAME_SIZE + offset;
+    const bits = addr.toString(2).padStart(TOTAL_BITS,'0');
+    const pageBits = bits.slice(0,PAGE_BITS);
+    const offBits = bits.slice(PAGE_BITS);
 
     const srcCell = document.querySelector(`#procGrid .mem-cell[data-addr="${addr}"]`);
     srcCell.classList.add('lit-src');
+    simBreakdown.innerHTML = `binary <span class="bin-page">${pageBits}</span><span class="bin-off">${offBits}</span> &nbsp;→&nbsp; page = <b>${page}</b>, offset = <b>${offset}</b>`;
 
-    const page = Math.floor(addr/2);
-    const offset = addr % 2;
+    traceLines[0].innerHTML = `1 — CPU generates logical address <b>${addr}</b> (binary ${bits}).`;
+    activateTrace(1);
 
     setTimeout(()=>{
       mmuBox.classList.add('active');
       mmuPage.innerHTML = `page = <b>${page}</b>, offset = <b>${offset}</b>`;
-    }, 250);
+      traceLines[1].innerHTML = `2 — MMU splits it: page = <b>${page}</b>, offset = <b>${offset}</b>.`;
+      activateTrace(2);
+    }, 300);
 
     setTimeout(()=>{
-      const frame = pageTable[page];
+      const ptRow = document.getElementById(`ptRow-${page}`);
+      ptRow.classList.add('pt-row-active');
       mmuFrame.innerHTML = `→ frame = <b>${frame}</b>`;
-      const physAddr = frame*2 + offset;
+      traceLines[2].innerHTML = `3 — Page table: page ${page} → frame <b>${frame}</b>.`;
+      activateTrace(3);
+    }, 600);
+
+    setTimeout(()=>{
+      mmuFormula.textContent = `${frame} × ${FRAME_SIZE} + ${offset} = ${physAddr}`;
       const dstCell = document.querySelector(`#ramGrid .mem-cell[data-addr="${physAddr}"]`);
       dstCell.classList.add('lit-dst');
       simResult.innerHTML = `<b>${physAddr}</b> &nbsp;(frame ${frame}, offset ${offset})`;
-    }, 650);
+      traceLines[3].innerHTML = `4 — Combine: frame ${frame} × ${FRAME_SIZE} + offset ${offset} = physical address <b>${physAddr}</b>.`;
+      activateTrace(4);
+    }, 900);
   }
 
-  document.querySelectorAll('.addr-btn[data-addr]').forEach(btn=>{
-    btn.addEventListener('click', ()=> selectAddr(Number(btn.dataset.addr)));
-  });
   selectAddr(2);
 
   /* ---------------- Sheet 02/03: bit field detail toggles ---------------- */
