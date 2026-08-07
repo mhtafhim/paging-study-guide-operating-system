@@ -263,16 +263,32 @@
         <h1>Paging, <span>decoded.</span></h1>
         <p class="hero-sub">Your handwritten lecture notes, turned into something you can actually click through instead of just re-reading. Every diagram here reacts when you touch it.</p>
         <div class="hero-tags">
-          <span class="tag">9 short sheets</span>
+          <span class="tag">12 short sheets</span>
           <span class="tag">1 live simulator</span>
-          <span class="tag">5-question check</span>
+          <span class="tag">7-question check</span>
         </div>
         <div class="hero-note">Scroll at your own pace. The sidebar tracks what you've already seen — no need to remember where you stopped.</div>
       </section>
 
       <!-- SHEET 01 -->
-      <section class="sheet" id="what-is-paging" data-num="01" data-label="What is Paging">
-        <div class="sheet-head"><span class="sheet-num">SHEET 01</span><h2>What is Paging?</h2></div>
+      <section class="sheet" id="why-paging" data-num="01" data-label="Why Paging Exists">
+        <div class="sheet-head"><span class="sheet-num">SHEET 01</span><h2>Why Paging Exists</h2></div>
+        <p class="sheet-kicker">The problem, before the solution.</p>
+
+        <ul class="points">
+          <li><b>Old approach:</b> give each process one continuous block of RAM.</li>
+          <li>Processes constantly start and finish, so free memory ends up as scattered, odd-sized gaps.</li>
+          <li>This is <b>external fragmentation</b> — enough free memory exists in total, but no single gap is big enough for the next process.</li>
+          <li><b>Paging's fix:</b> chop RAM into equal-sized <span class="mono">frames</span>, chop each process into equal-sized <span class="mono">pages</span>, and let pages sit in <b>any</b> free frame — even non-adjacent ones.</li>
+          <li>Result: allocation becomes "find N free frames anywhere," not "find one big enough gap."</li>
+        </ul>
+
+        <div class="callout"><b>Trade-off to know:</b> paging removes external fragmentation but introduces a smaller problem of its own — <b>internal fragmentation</b> — covered in Sheet 10.</div>
+      </section>
+
+      <!-- SHEET 02 -->
+      <section class="sheet" id="what-is-paging" data-num="02" data-label="What is Paging">
+        <div class="sheet-head"><span class="sheet-num">SHEET 02</span><h2>What is Paging?</h2></div>
         <p class="sheet-kicker">The core idea, before any formulas.</p>
 
         <ul class="points">
@@ -319,9 +335,9 @@
         <div class="callout" style="margin-top:18px;">This is exactly the numbers from your notes: <b>Page 0 → Frame 2</b>, <b>Page 1 → Frame 4</b>. Logical address <b class="mono">3</b> lands on physical address <b class="mono">9</b> — the one you circled in red.</div>
       </section>
 
-      <!-- SHEET 02 -->
-      <section class="sheet" id="logical-address" data-num="02" data-label="Logical Address">
-        <div class="sheet-head"><span class="sheet-num">SHEET 02</span><h2>Logical Address — Two Parts</h2></div>
+      <!-- SHEET 03 -->
+      <section class="sheet" id="logical-address" data-num="03" data-label="Logical Address">
+        <div class="sheet-head"><span class="sheet-num">SHEET 03</span><h2>Logical Address — Two Parts</h2></div>
         <p class="sheet-kicker">Tap each half of the address below.</p>
 
         <div class="bitfield">
@@ -343,9 +359,9 @@
         </ul>
       </section>
 
-      <!-- SHEET 03 -->
-      <section class="sheet" id="physical-address" data-num="03" data-label="Physical Address">
-        <div class="sheet-head"><span class="sheet-num">SHEET 03</span><h2>Physical Address — Two Parts</h2></div>
+      <!-- SHEET 04 -->
+      <section class="sheet" id="physical-address" data-num="04" data-label="Physical Address">
+        <div class="sheet-head"><span class="sheet-num">SHEET 04</span><h2>Physical Address — Two Parts</h2></div>
         <p class="sheet-kicker">Same idea, RAM side.</p>
 
         <div class="bitfield">
@@ -362,11 +378,12 @@
         </div>
 
         <div class="callout green" style="margin-top:18px;"><b>Key rule:</b> since page size always equals frame size → <span class="mono">page offset = frame offset</span>. The MMU never has to change the offset — only the page number needs translating into a frame number.</div>
+        <div class="callout" style="margin-top:12px;">Picking a bigger page size means fewer, larger pages — but also more wasted space if a page isn't fully used. That waste is <b>internal fragmentation</b>, covered in Sheet 10.</div>
       </section>
 
-      <!-- SHEET 04 -->
-      <section class="sheet" id="page-table" data-num="04" data-label="Page Table">
-        <div class="sheet-head"><span class="sheet-num">SHEET 04</span><h2>The Page Table</h2></div>
+      <!-- SHEET 05 -->
+      <section class="sheet" id="page-table" data-num="05" data-label="Page Table">
+        <div class="sheet-head"><span class="sheet-num">SHEET 05</span><h2>The Page Table</h2></div>
         <p class="sheet-kicker">One job only: page number → frame number.</p>
 
         <div class="ptable-wrap">
@@ -388,9 +405,24 @@
         <div class="callout red" style="margin-top:18px;"><b>From your notes:</b> when the CPU generates page = 1 & offset = 1, the page table returns frame = 4 & offset = 1 (offset just carries over unchanged).</div>
       </section>
 
-      <!-- SHEET 05 -->
-      <section class="sheet" id="translation-flow" data-num="05" data-label="Translation Flow">
-        <div class="sheet-head"><span class="sheet-num">SHEET 05</span><h2>Address Translation Flow</h2></div>
+      <!-- SHEET 06 -->
+      <section class="sheet" id="page-table-location" data-num="06" data-label="Where the Page Table Lives">
+        <div class="sheet-head"><span class="sheet-num">SHEET 06</span><h2>Where Does the Page Table Live?</h2></div>
+        <p class="sheet-kicker">A detail that quietly matters a lot.</p>
+
+        <ul class="points">
+          <li>The page table isn't magic hardware — it's just data, sitting in <b>main memory</b> like everything else.</li>
+          <li>A CPU register called the <b>PTBR (Page Table Base Register)</b> stores the starting address of the <i>current</i> process's page table.</li>
+          <li>Every process has its own page table — on a context switch, the OS just loads a new value into PTBR.</li>
+          <li>Consequence: translating <b>one</b> logical address actually costs <b>two</b> memory accesses — (1) read the page table entry, then (2) read the real data at the resulting physical address.</li>
+        </ul>
+
+        <div class="callout red"><b>Why this matters later:</b> that "2 memory accesses per reference" cost is a big part of why real systems add a small hardware cache (a <b>TLB</b>) — and it's also why an oversized page table sitting in RAM becomes a real problem, not just a theoretical one (see Sheet 09, Multilevel Paging).</div>
+      </section>
+
+      <!-- SHEET 07 -->
+      <section class="sheet" id="translation-flow" data-num="07" data-label="Translation Flow">
+        <div class="sheet-head"><span class="sheet-num">SHEET 07</span><h2>Address Translation Flow</h2></div>
         <p class="sheet-kicker">Six steps, every single time a memory access happens.</p>
 
         <div class="flow" id="flowRow">
@@ -407,11 +439,12 @@
           <div class="flow-box" data-i="5">Physical Address</div>
         </div>
         <button class="run-btn" id="runFlow">▶ Run translation</button>
+        <div class="callout" style="margin-top:18px;">Notice "Page Table" sits in the middle of this chain — and per Sheet 06, that step is itself a trip to main memory. That's the hidden second memory access.</div>
       </section>
 
-      <!-- SHEET 06 -->
-      <section class="sheet" id="worked-example" data-num="06" data-label="Worked Example">
-        <div class="sheet-head"><span class="sheet-num">SHEET 06</span><h2>Worked Example</h2></div>
+      <!-- SHEET 08 -->
+      <section class="sheet" id="worked-example" data-num="08" data-label="Worked Example">
+        <div class="sheet-head"><span class="sheet-num">SHEET 08</span><h2>Worked Example</h2></div>
         <p class="sheet-kicker">Tap each step to reveal it — don't just read, solve it in your head first.</p>
 
         <div class="given-find">
@@ -481,9 +514,9 @@
         </div>
       </section>
 
-      <!-- SHEET 07 -->
-      <section class="sheet" id="multilevel" data-num="07" data-label="Multilevel Paging">
-        <div class="sheet-head"><span class="sheet-num">SHEET 07</span><h2>Multilevel Paging</h2></div>
+      <!-- SHEET 09 -->
+      <section class="sheet" id="multilevel" data-num="09" data-label="Multilevel Paging">
+        <div class="sheet-head"><span class="sheet-num">SHEET 09</span><h2>Multilevel Paging</h2></div>
         <p class="sheet-kicker">What happens when the page table gets too big for its own good.</p>
 
         <ul class="points">
@@ -492,7 +525,7 @@
           <li>Fix: <b>split the page table into levels</b> — this is called <b>Multilevel Paging</b>.</li>
         </ul>
 
-        <div class="callout red"><b>Quick gut-check:</b> from Sheet 06, one page table needed 2²⁰ entries × 14 bits ≈ 1.75 MB — nowhere close to fitting in a single 4 KB frame. That's exactly the problem multilevel paging solves.</div>
+        <div class="callout red"><b>Quick gut-check:</b> from Sheet 08, one page table needed 2²⁰ entries × 14 bits ≈ 1.75 MB — nowhere close to fitting in a single 4 KB frame. That's exactly the problem multilevel paging solves.</div>
 
         <div class="given-find" style="margin-top:22px;">
           <div class="gf-box">
@@ -523,9 +556,36 @@
         <div class="callout" style="margin-top:20px;"><b>Beyond your notes (general idea, for context):</b> to actually fix the size problem, that 20-bit page number gets split again into two smaller pieces — an outer index and an inner index — so each piece of the page table fits inside one frame. Your notes stop right before drawing that split, so treat this line as a preview, not something to memorize from this lecture.</div>
       </section>
 
-      <!-- SHEET 08 -->
-      <section class="sheet" id="recap" data-num="08" data-label="Cheat Sheet">
-        <div class="sheet-head"><span class="sheet-num">SHEET 08</span><h2>Cheat Sheet</h2></div>
+      <!-- SHEET 10 -->
+      <section class="sheet" id="tradeoffs" data-num="10" data-label="Trade-offs">
+        <div class="sheet-head"><span class="sheet-num">SHEET 10</span><h2>Trade-offs: Advantages vs Disadvantages</h2></div>
+        <p class="sheet-kicker">The balance sheet for everything you just learned.</p>
+
+        <div class="recap-grid">
+          <div class="recap-card">
+            <h3>Advantages</h3>
+            <ul>
+              <li>No external fragmentation — any free frame fits any page</li>
+              <li>Simple allocation — the OS just tracks a free-frame list</li>
+              <li>A process doesn't need one giant contiguous block of RAM</li>
+            </ul>
+          </div>
+          <div class="recap-card">
+            <h3>Disadvantages</h3>
+            <ul>
+              <li>Internal fragmentation — leftover unused space inside a page</li>
+              <li>Every memory reference costs an extra page-table lookup</li>
+              <li>The page table itself takes up real memory (Sheet 09)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-top:8px;"><b>Internal fragmentation, concretely:</b> say page size = 4 KB, but a process's last page only uses 1 KB of real data. The remaining <span class="mono">3 KB</span> inside that frame is allocated but unusable — that's internal fragmentation. Bigger pages → less table overhead, but more of this wasted space.</div>
+      </section>
+
+      <!-- SHEET 11 -->
+      <section class="sheet" id="recap" data-num="11" data-label="Cheat Sheet">
+        <div class="sheet-head"><span class="sheet-num">SHEET 11</span><h2>Cheat Sheet</h2></div>
         <p class="sheet-kicker">Everything above, compressed for a last-minute scan.</p>
 
         <div class="recap-grid">
@@ -561,15 +621,31 @@
               <li>Same GB/MB/KB → bits conversion applies first</li>
             </ul>
           </div>
+          <div class="recap-card">
+            <h3>Why paging exists</h3>
+            <ul>
+              <li>Contiguous allocation → external fragmentation</li>
+              <li>Fixed-size pages/frames → any page fits any free frame</li>
+              <li>Trade-off: internal fragmentation instead</li>
+            </ul>
+          </div>
+          <div class="recap-card">
+            <h3>Page table location</h3>
+            <ul>
+              <li>Lives in main memory, not special hardware</li>
+              <li>PTBR register points to the current page table</li>
+              <li>Every reference = 2 memory accesses (table, then data)</li>
+            </ul>
+          </div>
         </div>
       </section>
 
-      <!-- SHEET 09 -->
-      <section class="sheet" id="quiz" data-num="09" data-label="Quick Check">
-        <div class="sheet-head"><span class="sheet-num">SHEET 09</span><h2>Quick Check</h2></div>
-        <p class="sheet-kicker">5 questions. No pressure — wrong answers just show the reasoning.</p>
+      <!-- SHEET 12 -->
+      <section class="sheet" id="quiz" data-num="12" data-label="Quick Check">
+        <div class="sheet-head"><span class="sheet-num">SHEET 12</span><h2>Quick Check</h2></div>
+        <p class="sheet-kicker">7 questions. No pressure — wrong answers just show the reasoning.</p>
 
-        <div class="quiz-score">Score: <b id="scoreVal">0</b> / 5</div>
+        <div class="quiz-score">Score: <b id="scoreVal">0</b> / 7</div>
         <div id="quizWrap"></div>
         <button class="reset-btn" id="resetQuiz">↺ Reset quiz</button>
       </section>
@@ -798,6 +874,18 @@
       opts: ["To make the CPU run faster", "So the page table itself can fit inside a single frame", "To increase the frame size", "To reduce the number of processes"],
       correct: 1,
       why: "A single-level page table can become larger than one frame. Splitting it into levels lets each piece fit inside a frame on its own."
+    },
+    {
+      q: "Why doesn't paging suffer from external fragmentation?",
+      opts: ["It compresses memory automatically", "Pages and frames are the same fixed size, so any free frame fits any page", "It stores pages on disk instead of RAM", "Processes share the same page table"],
+      correct: 1,
+      why: "Because every frame is the same fixed size as every page, allocation just means finding any free frame — there's never a 'gap too small' problem."
+    },
+    {
+      q: "What does the PTBR (Page Table Base Register) do?",
+      opts: ["Stores the total number of frames", "Points to where the current process's page table starts in memory", "Holds the physical address directly", "Counts how many memory accesses have happened"],
+      correct: 1,
+      why: "PTBR just holds a starting address — where the current process's page table begins in main memory. It's reloaded on every context switch."
     }
   ];
 
