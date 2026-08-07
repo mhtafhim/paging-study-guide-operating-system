@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paging — Interactive Study Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a1c30;
+    --bg-2: #0d2238;
+    --panel: #102944;
+    --panel-2: #143254;
+    --grid-line: rgba(95,212,212,0.07);
+    --hair: rgba(159,180,199,0.22);
+    --ink: #eaf2f5;
+    --ink-dim: #9fb4c7;
+    --ink-faint: #6e849b;
+    --cyan: #5fd4d4;
+    --cyan-dim: rgba(95,212,212,0.15);
+    --amber: #f2a65a;
+    --red: #ff7a63;
+    --green: #8bc34a;
+    --radius: 10px;
+    --maxw: 880px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0/42px 42px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0/42px 42px,
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Space Grotesk', sans-serif; margin:0; letter-spacing:-0.01em;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  p{margin:0 0 12px;}
+  ul{margin:0; padding-left:0; list-style:none;}
+  button{font-family:inherit; cursor:pointer;}
+
+  /* ---------- Layout shell ---------- */
+  .shell{display:flex; max-width:1220px; margin:0 auto;}
+  .content{flex:1; min-width:0; padding: 0 24px 120px;}
+  main{max-width:var(--maxw); margin:0 auto;}
+
+  /* ---------- Sidebar (desktop) ---------- */
+  .sidebar{
+    width:230px; flex-shrink:0; position:sticky; top:0; align-self:flex-start;
+    height:100vh; padding:28px 10px 28px 24px; overflow-y:auto;
+  }
+  .sidebar-inner{border-left:1px solid var(--hair); padding-left:18px;}
+  .side-brand{font-family:'JetBrains Mono'; font-size:11px; letter-spacing:.14em; color:var(--cyan); text-transform:uppercase; margin-bottom:18px;}
+  .side-list{display:flex; flex-direction:column; gap:2px;}
+  .side-item{
+    display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px;
+    color:var(--ink-faint); font-size:13.5px; cursor:pointer; transition:background .15s, color .15s;
+    border:1px solid transparent;
+  }
+  .side-item:hover{background:var(--panel); color:var(--ink-dim);}
+  .side-item .dot{
+    width:9px; height:9px; border-radius:2px; border:1.5px solid var(--ink-faint); flex-shrink:0;
+    transition: all .15s;
+  }
+  .side-item.visited .dot{background:var(--cyan); border-color:var(--cyan);}
+  .side-item.active{color:var(--ink); background:var(--panel-2); border-color:var(--hair);}
+  .side-item.active .dot{background:var(--amber); border-color:var(--amber);}
+  .side-progress-track{margin-top:16px; height:4px; background:var(--panel-2); border-radius:2px; overflow:hidden;}
+  .side-progress-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),var(--amber)); transition:width .2s;}
+  .side-progress-label{margin-top:8px; font-size:11px; color:var(--ink-faint); font-family:'JetBrains Mono';}
+
+  /* ---------- Mobile top bar ---------- */
+  .mobile-bar{display:none; position:sticky; top:0; z-index:50; background:rgba(10,28,48,0.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--hair);}
+  .mobile-bar-inner{display:flex; align-items:center; justify-content:space-between; padding:10px 16px;}
+  .mobile-bar-title{font-family:'JetBrains Mono'; font-size:12px; color:var(--cyan); letter-spacing:.06em;}
+  .mobile-bar-pct{font-family:'JetBrains Mono'; font-size:12px; color:var(--ink-faint);}
+  .mobile-progress-track{height:3px; background:var(--panel-2);}
+  .mobile-progress-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),var(--amber));}
+
+  .next-fab{
+    display:none; position:fixed; bottom:20px; right:20px; z-index:60;
+    width:52px; height:52px; border-radius:50%; background:var(--cyan); color:#08202a;
+    align-items:center; justify-content:center; border:none; box-shadow:0 6px 20px rgba(0,0,0,0.4);
+    font-size:20px; font-weight:700;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{padding:64px 0 40px; max-width:var(--maxw); margin:0 auto;}
+  .hero-eyebrow{font-family:'JetBrains Mono'; font-size:12px; letter-spacing:.18em; color:var(--amber); text-transform:uppercase; margin-bottom:14px;}
+  .hero h1{font-size:clamp(38px,6vw,58px); line-height:1.02; margin-bottom:16px;}
+  .hero h1 span{color:var(--cyan);}
+  .hero-sub{color:var(--ink-dim); font-size:16px; max-width:520px; margin-bottom:26px;}
+  .hero-tags{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;}
+  .tag{font-family:'JetBrains Mono'; font-size:11.5px; padding:5px 10px; border:1px solid var(--hair); border-radius:20px; color:var(--ink-dim);}
+  .hero-note{margin-top:28px; font-size:13px; color:var(--ink-faint); border-left:2px solid var(--amber); padding-left:12px;}
+
+  /* ---------- Sheet panel ---------- */
+  .sheet{position:relative; margin:20px 0 56px; padding:30px 26px; background:var(--panel); border:1px solid var(--hair); border-radius:var(--radius); scroll-margin-top:30px;}
+  .sheet::before,.sheet::after{content:""; position:absolute; width:16px; height:16px; border-color:var(--cyan); opacity:.55;}
+  .sheet::before{top:-1px; left:-1px; border-top:2px solid var(--cyan); border-left:2px solid var(--cyan); border-top-left-radius:4px;}
+  .sheet::after{bottom:-1px; right:-1px; border-bottom:2px solid var(--cyan); border-right:2px solid var(--cyan); border-bottom-right-radius:4px;}
+  .sheet-head{display:flex; align-items:baseline; gap:12px; margin-bottom:6px; flex-wrap:wrap;}
+  .sheet-num{font-family:'JetBrains Mono'; font-size:12px; color:var(--cyan); letter-spacing:.1em;}
+  .sheet h2{font-size:26px;}
+  .sheet-kicker{color:var(--ink-faint); font-size:13.5px; margin-bottom:22px;}
+
+  .points{display:flex; flex-direction:column; gap:9px; margin-bottom:20px;}
+  .points li{display:flex; gap:10px; font-size:14.5px; color:var(--ink-dim); align-items:flex-start;}
+  .points li::before{content:"—"; color:var(--cyan); flex-shrink:0;}
+  .points li b{color:var(--ink); font-weight:600;}
+  .points li .mono{color:var(--amber);}
+
+  .callout{background:var(--panel-2); border:1px solid var(--hair); border-left:3px solid var(--amber); border-radius:8px; padding:14px 16px; font-size:13.5px; color:var(--ink-dim); margin:16px 0;}
+  .callout b{color:var(--ink);}
+  .callout.red{border-left-color:var(--red);}
+  .callout.green{border-left-color:var(--green);}
+
+  /* ---------- Simulator (Sheet 01 signature widget) ---------- */
+  .sim{margin-top:24px; border:1px solid var(--hair); border-radius:10px; background:var(--bg-2); padding:18px;}
+  .sim-controls{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:18px;}
+  .sim-controls span{font-size:12.5px; color:var(--ink-faint); font-family:'JetBrains Mono';}
+  .addr-btn{background:var(--panel); border:1px solid var(--hair); color:var(--ink); padding:8px 14px; border-radius:7px; font-family:'JetBrains Mono'; font-size:14px; transition:.15s;}
+  .addr-btn:hover{border-color:var(--cyan);}
+  .addr-btn.active{background:var(--cyan); color:#08202a; border-color:var(--cyan); font-weight:700;}
+
+  .sim-stage{display:grid; grid-template-columns:1fr 140px 1fr; gap:10px; align-items:start;}
+  @media (max-width:640px){ .sim-stage{grid-template-columns:1fr; } .sim-mmu{order:2; margin:8px 0;} .sim-ram{order:3;} .sim-proc{order:1;} }
+
+  .sim-block-label{font-size:11px; font-family:'JetBrains Mono'; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; text-align:center;}
+  .mem-grid{display:flex; flex-direction:column; gap:3px;}
+  .mem-row{display:flex; align-items:center; gap:6px;}
+  .mem-row .row-label{width:44px; font-size:10.5px; font-family:'JetBrains Mono'; color:var(--ink-faint); text-align:right; flex-shrink:0;}
+  .mem-cell{flex:1; background:var(--panel); border:1px solid var(--hair); border-radius:5px; padding:6px 4px; text-align:center; font-family:'JetBrains Mono'; font-size:12.5px; color:var(--ink-dim); transition:.2s;}
+  .mem-cell.selectable{cursor:pointer;}
+  .mem-cell.selectable:hover{border-color:var(--cyan);}
+  .mem-cell.lit-src{background:var(--cyan); color:#08202a; border-color:var(--cyan); font-weight:700;}
+  .mem-cell.lit-dst{background:var(--amber); color:#2a1a06; border-color:var(--amber); font-weight:700; box-shadow:0 0 0 3px rgba(242,166,90,0.25);}
+
+  .sim-mmu{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding-top:22px;}
+  .mmu-box{width:100%; border:1.5px dashed var(--hair); border-radius:8px; padding:12px 8px; text-align:center; min-height:88px; display:flex; flex-direction:column; justify-content:center; gap:4px; transition:.2s;}
+  .mmu-box.active{border-color:var(--cyan); background:rgba(95,212,212,0.06);}
+  .mmu-title{font-size:10px; font-family:'JetBrains Mono'; color:var(--ink-faint); letter-spacing:.1em;}
+  .mmu-line{font-family:'JetBrains Mono'; font-size:13px; color:var(--ink-dim); min-height:16px;}
+  .mmu-line b{color:var(--cyan);}
+  .sim-arrow{color:var(--ink-faint); font-size:18px; text-align:center;}
+
+  .sim-result{margin-top:16px; text-align:center; font-family:'JetBrains Mono'; font-size:13px; color:var(--ink-faint); min-height:20px;}
+  .sim-result b{color:var(--amber); font-size:15px;}
+
+  /* ---------- Bit field diagram ---------- */
+  .bitfield{display:flex; gap:3px; margin:20px 0 4px; max-width:420px;}
+  .bitfield .seg{flex:1; text-align:center; padding:16px 8px; border-radius:8px; font-family:'JetBrains Mono'; font-weight:700; font-size:14px; cursor:pointer; border:1.5px solid transparent; transition:.15s;}
+  .bitfield .seg.a{background:rgba(95,212,212,0.16); color:var(--cyan);}
+  .bitfield .seg.b{background:rgba(242,166,90,0.16); color:var(--amber);}
+  .bitfield .seg:hover{border-color:currentColor;}
+  .bitfield .seg.open{border-color:currentColor;}
+  .bit-labels{display:flex; gap:3px; max-width:420px; margin-bottom:14px;}
+  .bit-labels div{flex:1; text-align:center; font-size:11.5px; color:var(--ink-faint);}
+  .bit-detail{background:var(--panel-2); border:1px solid var(--hair); border-radius:8px; padding:12px 16px; font-size:13.5px; color:var(--ink-dim); display:none; margin-bottom:8px;}
+  .bit-detail.show{display:block;}
+  .bit-detail b{color:var(--ink);}
+
+  /* ---------- Page table ---------- */
+  .ptable-wrap{display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; margin-top:18px;}
+  .ptable{border-collapse:collapse; font-family:'JetBrains Mono'; font-size:13.5px;}
+  .ptable th,.ptable td{border:1px solid var(--hair); padding:9px 18px; text-align:center;}
+  .ptable th{color:var(--ink-faint); font-weight:500; font-size:11px; text-transform:uppercase; letter-spacing:.06em;}
+  .ptable td{color:var(--ink);}
+  .lookup{flex:1; min-width:220px;}
+  .lookup-row{display:flex; gap:8px; margin-bottom:12px;}
+  .lookup-out{font-family:'JetBrains Mono'; font-size:14px; color:var(--ink-dim); background:var(--bg-2); border:1px solid var(--hair); border-radius:8px; padding:14px; min-height:20px;}
+  .lookup-out b{color:var(--amber);}
+
+  /* ---------- Flow diagram ---------- */
+  .flow{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:20px;}
+  .flow-box{flex:1; min-width:110px; background:var(--panel-2); border:1.5px solid var(--hair); border-radius:8px; padding:12px 8px; text-align:center; font-size:12px; color:var(--ink-dim); font-family:'JetBrains Mono'; transition:.2s;}
+  .flow-box.lit{border-color:var(--cyan); background:rgba(95,212,212,0.12); color:var(--ink); font-weight:700;}
+  .flow-arrow{color:var(--ink-faint); flex-shrink:0;}
+  .run-btn{margin-top:18px; background:var(--cyan); color:#08202a; border:none; padding:10px 20px; border-radius:7px; font-weight:700; font-size:13.5px; font-family:'Inter';}
+  .run-btn:disabled{opacity:.5; cursor:default;}
+
+  /* ---------- Worked example steps ---------- */
+  .steps{margin-top:18px; display:flex; flex-direction:column; gap:8px;}
+  .step{border:1px solid var(--hair); border-radius:8px; overflow:hidden; background:var(--bg-2);}
+  .step-head{display:flex; align-items:center; gap:10px; padding:12px 14px; cursor:pointer; font-size:13.5px; color:var(--ink); font-weight:600;}
+  .step-head .num{font-family:'JetBrains Mono'; color:var(--cyan); font-size:12px;}
+  .step-head .chev{margin-left:auto; color:var(--ink-faint); transition:.2s;}
+  .step.open .chev{transform:rotate(90deg);}
+  .step-body{max-height:0; overflow:hidden; transition:max-height .25s ease;}
+  .step-body-inner{padding:0 14px 14px 40px; font-size:13.5px; color:var(--ink-dim); font-family:'JetBrains Mono';}
+  .step-body-inner .res{color:var(--amber); font-weight:700;}
+
+  .given-find{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:16px 0;}
+  @media (max-width:560px){ .given-find{grid-template-columns:1fr;} }
+  .gf-box{background:var(--bg-2); border:1px solid var(--hair); border-radius:8px; padding:14px 16px;}
+  .gf-box .lbl{font-size:11px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; font-family:'JetBrains Mono';}
+  .gf-box div.line{font-family:'JetBrains Mono'; font-size:13px; color:var(--ink-dim); margin-bottom:4px;}
+  .gf-box div.line b{color:var(--ink);}
+
+  /* ---------- Recap ---------- */
+  .recap-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px;}
+  @media (max-width:560px){ .recap-grid{grid-template-columns:1fr;} }
+  .recap-card{background:var(--bg-2); border:1px solid var(--hair); border-radius:8px; padding:16px;}
+  .recap-card h3{font-size:14px; color:var(--cyan); margin-bottom:10px;}
+  .recap-card ul li{font-size:13px; color:var(--ink-dim); margin-bottom:6px; display:flex; gap:8px;}
+  .recap-card ul li::before{content:"✓"; color:var(--green); flex-shrink:0;}
+
+  /* ---------- Quiz ---------- */
+  .quiz-score{font-family:'JetBrains Mono'; font-size:13px; color:var(--ink-faint); margin-bottom:18px;}
+  .quiz-score b{color:var(--amber);}
+  .qcard{margin-bottom:22px; padding-bottom:20px; border-bottom:1px solid var(--hair);}
+  .qcard:last-child{border-bottom:none;}
+  .qcard .qtext{font-size:14.5px; color:var(--ink); font-weight:600; margin-bottom:12px;}
+  .qopts{display:flex; flex-direction:column; gap:8px;}
+  .qopt{text-align:left; background:var(--bg-2); border:1px solid var(--hair); color:var(--ink-dim); padding:10px 14px; border-radius:7px; font-size:13.5px;}
+  .qopt:hover{border-color:var(--cyan);}
+  .qopt.correct{border-color:var(--green); background:rgba(139,195,74,0.12); color:var(--ink);}
+  .qopt.wrong{border-color:var(--red); background:rgba(255,122,99,0.1); color:var(--ink);}
+  .qopt:disabled{cursor:default;}
+  .qexplain{display:none; margin-top:10px; font-size:13px; color:var(--ink-dim); background:var(--panel-2); border-radius:7px; padding:10px 12px;}
+  .qexplain.show{display:block;}
+  .reset-btn{margin-top:6px; background:transparent; border:1px solid var(--hair); color:var(--ink-dim); padding:9px 16px; border-radius:7px; font-size:13px;}
+
+  footer{max-width:var(--maxw); margin:0 auto; padding:20px 0 60px; color:var(--ink-faint); font-size:12.5px; font-family:'JetBrains Mono';}
+
+  @media (max-width:900px){
+    .sidebar{display:none;}
+    .mobile-bar{display:block;}
+    .next-fab{display:flex;}
+    .content{padding:0 16px 100px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="mobile-bar">
+  <div class="mobile-bar-inner">
+    <div class="mobile-bar-title" id="mobileTitle">// PAGING</div>
+    <div class="mobile-bar-pct" id="mobilePct">0%</div>
+  </div>
+  <div class="mobile-progress-track"><div class="mobile-progress-fill" id="mobileFill"></div></div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="side-brand">// Lecture 3 index</div>
+      <div class="side-list" id="sideList"></div>
+      <div class="side-progress-track"><div class="side-progress-fill" id="sideFill"></div></div>
+      <div class="side-progress-label" id="sideLabel">0% covered</div>
+    </div>
+  </aside>
+
+  <div class="content">
+    <main>
+      <section class="hero">
+        <div class="hero-eyebrow">Operating Systems · Memory Management</div>
+        <h1>Paging, <span>decoded.</span></h1>
+        <p class="hero-sub">Your handwritten lecture notes, turned into something you can actually click through instead of just re-reading. Every diagram here reacts when you touch it.</p>
+        <div class="hero-tags">
+          <span class="tag">9 short sheets</span>
+          <span class="tag">1 live simulator</span>
+          <span class="tag">5-question check</span>
+        </div>
+        <div class="hero-note">Scroll at your own pace. The sidebar tracks what you've already seen — no need to remember where you stopped.</div>
+      </section>
+
+      <!-- SHEET 01 -->
+      <section class="sheet" id="what-is-paging" data-num="01" data-label="What is Paging">
+        <div class="sheet-head"><span class="sheet-num">SHEET 01</span><h2>What is Paging?</h2></div>
+        <p class="sheet-kicker">The core idea, before any formulas.</p>
+
+        <ul class="points">
+          <li>A process (<b>Process P</b>) thinks its memory is one clean block — <b>Page 0, Page 1, ...</b></li>
+          <li>Physical RAM is actually chopped into equal-sized slots called <b>frames</b>.</li>
+          <li>Paging is the trick that lets a process's pages be scattered across <b>non‑adjacent</b> frames in RAM, without the process ever noticing.</li>
+          <li>The <b>MMU</b> (Memory Management Unit) is the hardware that quietly converts every <span class="mono">logical address</span> the CPU generates into the real <span class="mono">physical address</span> in RAM.</li>
+        </ul>
+
+        <div class="callout"><b>Why bother?</b> It lets a process's memory live in scattered, non‑contiguous frames — so the OS never needs one giant free chunk of RAM to run a program.</div>
+
+        <div class="sim">
+          <div class="sim-block-label" style="text-align:left; margin-bottom:12px;">Try it — click a logical address below and watch it get translated</div>
+          <div class="sim-controls">
+            <span>Logical address:</span>
+            <button class="addr-btn" data-addr="0">0</button>
+            <button class="addr-btn" data-addr="1">1</button>
+            <button class="addr-btn active" data-addr="2">2</button>
+            <button class="addr-btn" data-addr="3">3</button>
+          </div>
+
+          <div class="sim-stage">
+            <div class="sim-proc">
+              <div class="sim-block-label">Process P (logical)</div>
+              <div class="mem-grid" id="procGrid"></div>
+            </div>
+            <div class="sim-mmu">
+              <div class="sim-arrow">MMU →</div>
+              <div class="mmu-box" id="mmuBox">
+                <div class="mmu-title">TRANSLATING</div>
+                <div class="mmu-line" id="mmuPage">page = —</div>
+                <div class="mmu-line" id="mmuFrame">frame = —</div>
+              </div>
+            </div>
+            <div class="sim-ram">
+              <div class="sim-block-label">RAM (physical)</div>
+              <div class="mem-grid" id="ramGrid"></div>
+            </div>
+          </div>
+
+          <div class="sim-result">Physical address → <b id="simResult">—</b></div>
+        </div>
+
+        <div class="callout" style="margin-top:18px;">This is exactly the numbers from your notes: <b>Page 0 → Frame 2</b>, <b>Page 1 → Frame 4</b>. Logical address <b class="mono">3</b> lands on physical address <b class="mono">9</b> — the one you circled in red.</div>
+      </section>
+
+      <!-- SHEET 02 -->
+      <section class="sheet" id="logical-address" data-num="02" data-label="Logical Address">
+        <div class="sheet-head"><span class="sheet-num">SHEET 02</span><h2>Logical Address — Two Parts</h2></div>
+        <p class="sheet-kicker">Tap each half of the address below.</p>
+
+        <div class="bitfield">
+          <div class="seg a" data-target="la-a">page no.</div>
+          <div class="seg b" data-target="la-b">page offset</div>
+        </div>
+        <div class="bit-detail" id="la-a">
+          <b>Page number</b> — identifies <b>which page</b> the address falls in.<br>
+          If <span class="mono">n</span> bits are used here, you can address <span class="mono">2ⁿ</span> pages.
+        </div>
+        <div class="bit-detail" id="la-b">
+          <b>Page offset</b> — identifies <b>which byte inside that page</b> you mean.<br>
+          If <span class="mono">n</span> bits are used here, each page holds <span class="mono">2ⁿ</span> bytes.
+        </div>
+
+        <ul class="points" style="margin-top:18px;">
+          <li>Every logical address the CPU generates = <span class="mono">[page no.][page offset]</span> glued together.</li>
+          <li>The CPU never manually splits this — it's just bits read from fixed positions.</li>
+        </ul>
+      </section>
+
+      <!-- SHEET 03 -->
+      <section class="sheet" id="physical-address" data-num="03" data-label="Physical Address">
+        <div class="sheet-head"><span class="sheet-num">SHEET 03</span><h2>Physical Address — Two Parts</h2></div>
+        <p class="sheet-kicker">Same idea, RAM side.</p>
+
+        <div class="bitfield">
+          <div class="seg a" data-target="pa-a">frame no.</div>
+          <div class="seg b" data-target="pa-b">frame offset</div>
+        </div>
+        <div class="bit-detail" id="pa-a">
+          <b>Frame number</b> — identifies <b>which frame</b> in RAM.<br>
+          <span class="mono">n</span> bits here → <span class="mono">2ⁿ</span> frames total.
+        </div>
+        <div class="bit-detail" id="pa-b">
+          <b>Frame offset</b> — identifies <b>which byte inside that frame</b>.<br>
+          <span class="mono">n</span> bits here → <span class="mono">2ⁿ</span> bytes per frame.
+        </div>
+
+        <div class="callout green" style="margin-top:18px;"><b>Key rule:</b> since page size always equals frame size → <span class="mono">page offset = frame offset</span>. The MMU never has to change the offset — only the page number needs translating into a frame number.</div>
+      </section>
+
+      <!-- SHEET 04 -->
+      <section class="sheet" id="page-table" data-num="04" data-label="Page Table">
+        <div class="sheet-head"><span class="sheet-num">SHEET 04</span><h2>The Page Table</h2></div>
+        <p class="sheet-kicker">One job only: page number → frame number.</p>
+
+        <div class="ptable-wrap">
+          <table class="ptable">
+            <tr><th>Page</th><th>Frame</th></tr>
+            <tr><td>0</td><td>2</td></tr>
+            <tr><td>1</td><td>4</td></tr>
+          </table>
+
+          <div class="lookup">
+            <div class="lookup-row">
+              <button class="addr-btn pt-btn active" data-p="0">Page 0</button>
+              <button class="addr-btn pt-btn" data-p="1">Page 1</button>
+            </div>
+            <div class="lookup-out" id="ptOut">Page table returns → <b>Frame 2</b></div>
+          </div>
+        </div>
+
+        <div class="callout red" style="margin-top:18px;"><b>From your notes:</b> when the CPU generates page = 1 & offset = 1, the page table returns frame = 4 & offset = 1 (offset just carries over unchanged).</div>
+      </section>
+
+      <!-- SHEET 05 -->
+      <section class="sheet" id="translation-flow" data-num="05" data-label="Translation Flow">
+        <div class="sheet-head"><span class="sheet-num">SHEET 05</span><h2>Address Translation Flow</h2></div>
+        <p class="sheet-kicker">Six steps, every single time a memory access happens.</p>
+
+        <div class="flow" id="flowRow">
+          <div class="flow-box" data-i="0">CPU</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box" data-i="1">Logical Address</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box" data-i="2">Page number</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box" data-i="3">Page Table</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box" data-i="4">Frame Number</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box" data-i="5">Physical Address</div>
+        </div>
+        <button class="run-btn" id="runFlow">▶ Run translation</button>
+      </section>
+
+      <!-- SHEET 06 -->
+      <section class="sheet" id="worked-example" data-num="06" data-label="Worked Example">
+        <div class="sheet-head"><span class="sheet-num">SHEET 06</span><h2>Worked Example</h2></div>
+        <p class="sheet-kicker">Tap each step to reveal it — don't just read, solve it in your head first.</p>
+
+        <div class="given-find">
+          <div class="gf-box">
+            <div class="lbl">Given</div>
+            <div class="line">Logical Address Space = <b>4 GB</b></div>
+            <div class="line">Physical Address Space = <b>64 MB</b></div>
+            <div class="line">Page size = Frame size = <b>4 KB</b></div>
+          </div>
+          <div class="gf-box">
+            <div class="lbl">Find</div>
+            <div class="line">Number of pages</div>
+            <div class="line">Number of frames</div>
+            <div class="line">Entries in page table</div>
+            <div class="line">Size of page table</div>
+          </div>
+        </div>
+
+        <div class="steps" id="stepsWorked">
+          <div class="step">
+            <div class="step-head"><span class="num">01</span><span>Convert everything to bytes (powers of 2)</span><span class="chev">›</span></div>
+            <div class="step-body"><div class="step-body-inner">
+              4 GB = 2² × 2³⁰ = <span class="res">2³² bytes</span><br>
+              64 MB = 2⁶ × 2²⁰ = <span class="res">2²⁶ bytes</span><br>
+              4 KB = 2² × 2¹⁰ = <span class="res">2¹² bytes</span>
+            </div></div>
+          </div>
+          <div class="step">
+            <div class="step-head"><span class="num">02</span><span>Get the offset size</span><span class="chev">›</span></div>
+            <div class="step-body"><div class="step-body-inner">
+              Page size = frame size = 2¹² bytes → offset needs <span class="res">12 bits</span> (same for page offset and frame offset).
+            </div></div>
+          </div>
+          <div class="step">
+            <div class="step-head"><span class="num">03</span><span>Total address widths</span><span class="chev">›</span></div>
+            <div class="step-body"><div class="step-body-inner">
+              Logical address space = 2³² bytes → <span class="res">32 bits</span> total<br>
+              Physical address space = 2²⁶ bytes → <span class="res">26 bits</span> total
+            </div></div>
+          </div>
+          <div class="step">
+            <div class="step-head"><span class="num">04</span><span>Split off the page / frame number bits</span><span class="chev">›</span></div>
+            <div class="step-body"><div class="step-body-inner">
+              Page no. bits = 32 − 12 = <span class="res">20 bits</span> → number of pages = 2²⁰<br>
+              Frame no. bits = 26 − 12 = <span class="res">14 bits</span> → number of frames = 2¹⁴
+            </div></div>
+          </div>
+          <div class="step">
+            <div class="step-head"><span class="num">05</span><span>Page table size</span><span class="chev">›</span></div>
+            <div class="step-body"><div class="step-body-inner">
+              Entries in page table = number of pages = <span class="res">2²⁰</span><br>
+              Size of page table = pages × frame-number bits = <span class="res">2²⁰ × 14 bits</span>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="sim-block-label" style="text-align:left; margin:22px 0 8px;">Resulting address layout</div>
+        <div class="bit-labels"><div>32 bits</div></div>
+        <div class="bitfield" style="max-width:420px;">
+          <div class="seg a" style="flex:20; cursor:default;">20 bits — page no.</div>
+          <div class="seg b" style="flex:12; cursor:default;">12 — offset</div>
+        </div>
+        <div class="bit-labels" style="margin-top:18px;"><div>26 bits</div></div>
+        <div class="bitfield" style="max-width:420px;">
+          <div class="seg a" style="flex:14; cursor:default;">14 bits — frame no.</div>
+          <div class="seg b" style="flex:12; cursor:default;">12 — offset</div>
+        </div>
+      </section>
+
+      <!-- SHEET 07 -->
+      <section class="sheet" id="multilevel" data-num="07" data-label="Multilevel Paging">
+        <div class="sheet-head"><span class="sheet-num">SHEET 07</span><h2>Multilevel Paging</h2></div>
+        <p class="sheet-kicker">What happens when the page table gets too big for its own good.</p>
+
+        <ul class="points">
+          <li>A page table itself has to be stored somewhere — usually inside a single frame.</li>
+          <li>If the page table grows <b>larger than one frame can hold</b>, it simply won't fit.</li>
+          <li>Fix: <b>split the page table into levels</b> — this is called <b>Multilevel Paging</b>.</li>
+        </ul>
+
+        <div class="callout red"><b>Quick gut-check:</b> from Sheet 06, one page table needed 2²⁰ entries × 14 bits ≈ 1.75 MB — nowhere close to fitting in a single 4 KB frame. That's exactly the problem multilevel paging solves.</div>
+
+        <div class="given-find" style="margin-top:22px;">
+          <div class="gf-box">
+            <div class="lbl">Given (example 2)</div>
+            <div class="line">Physical Address Space = <b>256 MB</b></div>
+            <div class="line">Logical Address Space = <b>4 GB</b></div>
+            <div class="line">Page / Frame size = <b>4 KB</b></div>
+          </div>
+          <div class="gf-box">
+            <div class="lbl">Quick conversion</div>
+            <div class="line">256 MB = 2⁸×2²⁰ = <b>2²⁸ bytes</b></div>
+            <div class="line">4 GB = 2²×2³⁰ = <b>2³² bytes</b></div>
+            <div class="line">4 KB = 2²×2¹⁰ = <b>2¹² bytes</b></div>
+          </div>
+        </div>
+
+        <div class="bit-labels"><div>32 bits (logical)</div></div>
+        <div class="bitfield" style="max-width:420px;">
+          <div class="seg a" style="flex:20; cursor:default;">20 bits — page no.</div>
+          <div class="seg b" style="flex:12; cursor:default;">12 — offset</div>
+        </div>
+        <div class="bit-labels" style="margin-top:18px;"><div>28 bits (physical)</div></div>
+        <div class="bitfield" style="max-width:420px;">
+          <div class="seg a" style="flex:16; cursor:default;">16 bits — frame no.</div>
+          <div class="seg b" style="flex:12; cursor:default;">12 — offset</div>
+        </div>
+
+        <div class="callout" style="margin-top:20px;"><b>Beyond your notes (general idea, for context):</b> to actually fix the size problem, that 20-bit page number gets split again into two smaller pieces — an outer index and an inner index — so each piece of the page table fits inside one frame. Your notes stop right before drawing that split, so treat this line as a preview, not something to memorize from this lecture.</div>
+      </section>
+
+      <!-- SHEET 08 -->
+      <section class="sheet" id="recap" data-num="08" data-label="Cheat Sheet">
+        <div class="sheet-head"><span class="sheet-num">SHEET 08</span><h2>Cheat Sheet</h2></div>
+        <p class="sheet-kicker">Everything above, compressed for a last-minute scan.</p>
+
+        <div class="recap-grid">
+          <div class="recap-card">
+            <h3>Core idea</h3>
+            <ul>
+              <li>Paging = process pages mapped onto scattered RAM frames</li>
+              <li>MMU translates logical → physical, silently</li>
+              <li>Page table stores page → frame mapping only</li>
+            </ul>
+          </div>
+          <div class="recap-card">
+            <h3>Addresses</h3>
+            <ul>
+              <li>Logical = page no. + page offset</li>
+              <li>Physical = frame no. + frame offset</li>
+              <li>page size = frame size ⇒ page offset = frame offset</li>
+            </ul>
+          </div>
+          <div class="recap-card">
+            <h3>Formulas</h3>
+            <ul>
+              <li>offset bits = log₂(page size)</li>
+              <li>page no. bits = log₂(logical space) − offset bits</li>
+              <li>page table size = pages × frame-no. bits</li>
+            </ul>
+          </div>
+          <div class="recap-card">
+            <h3>Multilevel paging</h3>
+            <ul>
+              <li>Used when the page table can't fit in one frame</li>
+              <li>Solution: split the page table into levels</li>
+              <li>Same GB/MB/KB → bits conversion applies first</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SHEET 09 -->
+      <section class="sheet" id="quiz" data-num="09" data-label="Quick Check">
+        <div class="sheet-head"><span class="sheet-num">SHEET 09</span><h2>Quick Check</h2></div>
+        <p class="sheet-kicker">5 questions. No pressure — wrong answers just show the reasoning.</p>
+
+        <div class="quiz-score">Score: <b id="scoreVal">0</b> / 5</div>
+        <div id="quizWrap"></div>
+        <button class="reset-btn" id="resetQuiz">↺ Reset quiz</button>
+      </section>
+
+      <footer>// end of lecture 3 notes — built from your handwritten pages</footer>
+    </main>
+  </div>
+</div>
+
+<button class="next-fab" id="nextFab">↓</button>
+
+<script>
+(function(){
+  /* ---------------- Sidebar + progress ---------------- */
+  const sheets = Array.from(document.querySelectorAll('.sheet'));
+  const sideList = document.getElementById('sideList');
+  const items = sheets.map(sec=>{
+    const li = document.createElement('div');
+    li.className = 'side-item';
+    li.dataset.target = sec.id;
+    li.innerHTML = `<span class="dot"></span><span>${sec.dataset.num} · ${sec.dataset.label}</span>`;
+    li.addEventListener('click', ()=> sec.scrollIntoView({behavior:'smooth', block:'start'}));
+    sideList.appendChild(li);
+    return li;
+  });
+
+  const sideFill = document.getElementById('sideFill');
+  const sideLabel = document.getElementById('sideLabel');
+  const mobileFill = document.getElementById('mobileFill');
+  const mobilePct = document.getElementById('mobilePct');
+  const mobileTitle = document.getElementById('mobileTitle');
+  const visited = new Set();
+
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      const idx = sheets.indexOf(en.target);
+      const item = items[idx];
+      if(en.isIntersecting){
+        items.forEach(i=>i.classList.remove('active'));
+        item.classList.add('active');
+        mobileTitle.textContent = '// ' + en.target.dataset.label.toUpperCase();
+      }
+      if(en.intersectionRatio > 0.15){
+        visited.add(idx);
+        item.classList.add('visited');
+      }
+    });
+    const pct = Math.round((visited.size / sheets.length) * 100);
+    sideFill.style.width = pct + '%';
+    sideLabel.textContent = pct + '% covered';
+    mobileFill.style.width = pct + '%';
+    mobilePct.textContent = pct + '%';
+  }, {threshold:[0.15,0.4]});
+  sheets.forEach(s=>io.observe(s));
+
+  document.getElementById('nextFab').addEventListener('click', ()=>{
+    const y = window.scrollY + 10;
+    let target = sheets.find(s => s.offsetTop > y);
+    if(!target) target = sheets[sheets.length-1];
+    target.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  /* ---------------- Sheet 01: Memory simulator ---------------- */
+  const pageTable = {0:2, 1:4};
+  const procGrid = document.getElementById('procGrid');
+  const ramGrid = document.getElementById('ramGrid');
+  const mmuPage = document.getElementById('mmuPage');
+  const mmuFrame = document.getElementById('mmuFrame');
+  const mmuBox = document.getElementById('mmuBox');
+  const simResult = document.getElementById('simResult');
+
+  // build process grid: 2 pages x 2 bytes each (addresses 0..3)
+  for(let p=0;p<2;p++){
+    const row = document.createElement('div');
+    row.className = 'mem-row';
+    row.innerHTML = `<span class="row-label">Page ${p}</span>`;
+    for(let o=0;o<2;o++){
+      const addr = p*2+o;
+      const cell = document.createElement('div');
+      cell.className = 'mem-cell selectable';
+      cell.dataset.addr = addr;
+      cell.textContent = addr;
+      cell.addEventListener('click', ()=> selectAddr(addr));
+      row.appendChild(cell);
+    }
+    procGrid.appendChild(row);
+  }
+  // build RAM grid: 8 frames x 2 bytes each (addresses 0..15)
+  for(let f=0;f<8;f++){
+    const row = document.createElement('div');
+    row.className = 'mem-row';
+    row.innerHTML = `<span class="row-label">Frame ${f}</span>`;
+    for(let o=0;o<2;o++){
+      const addr = f*2+o;
+      const cell = document.createElement('div');
+      cell.className = 'mem-cell';
+      cell.dataset.addr = addr;
+      cell.textContent = addr;
+      row.appendChild(cell);
+    }
+    ramGrid.appendChild(row);
+  }
+
+  function selectAddr(addr){
+    document.querySelectorAll('.addr-btn[data-addr]').forEach(b=>{
+      b.classList.toggle('active', Number(b.dataset.addr)===addr);
+    });
+    document.querySelectorAll('#procGrid .mem-cell').forEach(c=>c.classList.remove('lit-src'));
+    document.querySelectorAll('#ramGrid .mem-cell').forEach(c=>c.classList.remove('lit-dst'));
+    mmuBox.classList.remove('active');
+    mmuPage.innerHTML = 'page = —';
+    mmuFrame.innerHTML = 'frame = —';
+    simResult.innerHTML = '—';
+
+    const srcCell = document.querySelector(`#procGrid .mem-cell[data-addr="${addr}"]`);
+    srcCell.classList.add('lit-src');
+
+    const page = Math.floor(addr/2);
+    const offset = addr % 2;
+
+    setTimeout(()=>{
+      mmuBox.classList.add('active');
+      mmuPage.innerHTML = `page = <b>${page}</b>, offset = <b>${offset}</b>`;
+    }, 250);
+
+    setTimeout(()=>{
+      const frame = pageTable[page];
+      mmuFrame.innerHTML = `→ frame = <b>${frame}</b>`;
+      const physAddr = frame*2 + offset;
+      const dstCell = document.querySelector(`#ramGrid .mem-cell[data-addr="${physAddr}"]`);
+      dstCell.classList.add('lit-dst');
+      simResult.innerHTML = `<b>${physAddr}</b> &nbsp;(frame ${frame}, offset ${offset})`;
+    }, 650);
+  }
+
+  document.querySelectorAll('.addr-btn[data-addr]').forEach(btn=>{
+    btn.addEventListener('click', ()=> selectAddr(Number(btn.dataset.addr)));
+  });
+  selectAddr(2);
+
+  /* ---------------- Sheet 02/03: bit field detail toggles ---------------- */
+  document.querySelectorAll('.bitfield .seg[data-target]').forEach(seg=>{
+    seg.addEventListener('click', ()=>{
+      const detail = document.getElementById(seg.dataset.target);
+      const wasOpen = detail.classList.contains('show');
+      // close siblings in same bitfield
+      const parent = seg.parentElement;
+      parent.querySelectorAll('.seg').forEach(s=>s.classList.remove('open'));
+      parent.parentElement.querySelectorAll('.bit-detail').forEach(d=>d.classList.remove('show'));
+      if(!wasOpen){
+        detail.classList.add('show');
+        seg.classList.add('open');
+      }
+    });
+  });
+
+  /* ---------------- Sheet 04: page table lookup ---------------- */
+  const ptOut = document.getElementById('ptOut');
+  document.querySelectorAll('.pt-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.pt-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const p = Number(btn.dataset.p);
+      ptOut.innerHTML = `Page table returns → <b>Frame ${pageTable[p]}</b>`;
+    });
+  });
+
+  /* ---------------- Sheet 05: flow runner ---------------- */
+  const flowBoxes = Array.from(document.querySelectorAll('.flow-box'));
+  const runBtn = document.getElementById('runFlow');
+  runBtn.addEventListener('click', ()=>{
+    runBtn.disabled = true;
+    flowBoxes.forEach(b=>b.classList.remove('lit'));
+    flowBoxes.forEach((b,i)=>{
+      setTimeout(()=>{
+        b.classList.add('lit');
+        if(i===flowBoxes.length-1) runBtn.disabled = false;
+      }, i*380);
+    });
+  });
+
+  /* ---------------- Sheet 06: accordion steps ---------------- */
+  document.querySelectorAll('#stepsWorked .step-head').forEach(head=>{
+    head.addEventListener('click', ()=>{
+      const step = head.parentElement;
+      const body = step.querySelector('.step-body');
+      const isOpen = step.classList.contains('open');
+      if(isOpen){
+        step.classList.remove('open');
+        body.style.maxHeight = null;
+      } else {
+        step.classList.add('open');
+        body.style.maxHeight = body.scrollHeight + 'px';
+      }
+    });
+  });
+
+  /* ---------------- Sheet 09: quiz ---------------- */
+  const questions = [
+    {
+      q: "What does a page table actually map?",
+      opts: ["Page number → physical address", "Page number → frame number", "Frame number → logical address", "Offset → page number"],
+      correct: 1,
+      why: "The page table only stores page → frame. The offset is copied over unchanged and never touches the page table."
+    },
+    {
+      q: "If page size = frame size, what follows automatically?",
+      opts: ["Page number = frame number", "Page offset = frame offset", "Offset is discarded", "Number of pages = number of frames"],
+      correct: 1,
+      why: "Equal sizes mean the byte position inside a page lines up exactly with the byte position inside a frame — so the offset bits carry over unchanged."
+    },
+    {
+      q: "Using the class example (Page 1 → Frame 4, 2 bytes per page), what physical address does logical address 2 map to?",
+      opts: ["6", "8", "9", "4"],
+      correct: 1,
+      why: "Address 2 → page 1, offset 0. Frame 4 starts at 4×2=8, so physical address = 8 + 0 = 8."
+    },
+    {
+      q: "Logical address space = 2³² bytes, page size = 2¹² bytes. How many bits for the page offset?",
+      opts: ["10 bits", "12 bits", "14 bits", "20 bits"],
+      correct: 1,
+      why: "Offset bits come straight from the page size: 2¹² bytes needs 12 bits, regardless of the total address space."
+    },
+    {
+      q: "Why do we need multilevel paging?",
+      opts: ["To make the CPU run faster", "So the page table itself can fit inside a single frame", "To increase the frame size", "To reduce the number of processes"],
+      correct: 1,
+      why: "A single-level page table can become larger than one frame. Splitting it into levels lets each piece fit inside a frame on its own."
+    }
+  ];
+
+  const quizWrap = document.getElementById('quizWrap');
+  const scoreVal = document.getElementById('scoreVal');
+  let score = 0;
+
+  function buildQuiz(){
+    quizWrap.innerHTML = '';
+    score = 0;
+    scoreVal.textContent = '0';
+    questions.forEach((item, qi)=>{
+      const card = document.createElement('div');
+      card.className = 'qcard';
+      const optsHtml = item.opts.map((o,oi)=>`<button class="qopt" data-oi="${oi}">${o}</button>`).join('');
+      card.innerHTML = `<div class="qtext">${qi+1}. ${item.q}</div><div class="qopts">${optsHtml}</div><div class="qexplain"></div>`;
+      quizWrap.appendChild(card);
+
+      card.querySelectorAll('.qopt').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const already = card.dataset.answered;
+          if(already) return;
+          card.dataset.answered = '1';
+          const oi = Number(btn.dataset.oi);
+          const allOpts = card.querySelectorAll('.qopt');
+          allOpts.forEach(b=>b.disabled = true);
+          if(oi === item.correct){
+            btn.classList.add('correct');
+            score++;
+          } else {
+            btn.classList.add('wrong');
+            allOpts[item.correct].classList.add('correct');
+          }
+          const ex = card.querySelector('.qexplain');
+          ex.textContent = item.why;
+          ex.classList.add('show');
+          scoreVal.textContent = String(score);
+        });
+      });
+    });
+  }
+  buildQuiz();
+  document.getElementById('resetQuiz').addEventListener('click', buildQuiz);
+})();
+</script>
+</body>
+</html>
